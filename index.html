@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0f0f1f;
+            color: #fff;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(100, 100, 200, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(200, 100, 200, 0.08) 0%, transparent 50%),
+                linear-gradient(135deg, #0f0f1f 0%, #1a1a2e 100%);
+            z-index: -1;
+        }
+
+        /* Scrollable Container */
+        .scroll-container {
+            width: 100%;
+            max-width: 380px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        /* Hide scrollbar but keep functionality */
+        .scroll-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .scroll-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+        }
+
+        .scroll-container::-webkit-scrollbar-thumb {
+            background: rgba(102, 126, 234, 0.5);
+            border-radius: 3px;
+        }
+
+        /* Card */
+        .card {
+            background: rgba(18, 20, 36, 0.95);
+            border-radius: 24px;
+            padding: 40px 35px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 
+                0 30px 60px -12px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(255, 255, 255, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            min-height: 600px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: bold;
+            color: white;
+            box-shadow: 
+                0 0 30px rgba(102, 126, 234, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .title {
+            font-size: 34px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        /* Toggle */
+        .toggle {
+            display: flex;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 14px;
+            padding: 6px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 14px;
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn.active {
+            color: white;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.3), rgba(118, 75, 162, 0.3));
+        }
+
+        .toggle-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.06);
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Form Container */
+        .form-container {
+            position: relative;
+            min-height: 400px;
+        }
+
+        /* Form */
+        .form {
+            display: none;
+            width: 100%;
+        }
+
+        .form.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .input {
+            width: 100%;
+            padding: 16px 16px 16px 48px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .input:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .input:focus {
+            border-color: rgba(102, 126, 234, 0.5);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(102, 126, 234, 0.7);
+            transition: all 0.3s ease;
+        }
+
+        .input:focus + .input-icon {
+            color: #a8edea;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s ease;
+            padding: 4px;
+            border-radius: 4px;
+        }
+
+        .password-toggle:hover {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        /* Options */
+        .options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .remember {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .remember:hover {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .forgot-link {
+            color: #667eea;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .forgot-link:hover {
+            color: #a8edea;
+        }
+
+        .forgot-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: linear-gradient(90deg, #667eea, #a8edea);
+            transition: width 0.3s ease;
+        }
+
+        .forgot-link:hover::after {
+            width: 100%;
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.2),
+                transparent
+            );
+            transition: left 0.7s ease;
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        /* Divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 25px 0;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 14px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.15),
+                transparent
+            );
+        }
+
+        .divider span {
+            padding: 0 15px;
+        }
+
+        /* Social Buttons - Enhanced Hover Effects */
+        .social {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .social-btn {
+            padding: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Google Button Specific */
+        .social-btn:first-child {
+            border-color: rgba(219, 68, 55, 0.3);
+            background: rgba(219, 68, 55, 0.08);
+        }
+
+        .social-btn:first-child:hover {
+            background: rgba(219, 68, 55, 0.15);
+            border-color: rgba(219, 68, 55, 0.5);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(219, 68, 55, 0.2);
+        }
+
+        /* GitHub Button Specific */
+        .social-btn:last-child {
+            border-color: rgba(36, 41, 46, 0.3);
+            background: rgba(36, 41, 46, 0.08);
+        }
+
+        .social-btn:last-child:hover {
+            background: rgba(36, 41, 46, 0.15);
+            border-color: rgba(36, 41, 46, 0.5);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(36, 41, 46, 0.2);
+        }
+
+        /* Social Icon Animation */
+        .social-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .social-btn:hover::before {
+            width: 150px;
+            height: 150px;
+        }
+
+        .social-btn span {
+            position: relative;
+            z-index: 1;
+            font-size: 16px;
+        }
+
+        /* Links Container */
+        .links-container {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .link {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 5px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .link a:hover {
+            color: #a8edea;
+        }
+
+        .link a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: linear-gradient(90deg, #667eea, #a8edea);
+            transition: width 0.3s ease;
+        }
+
+        .link a:hover::after {
+            width: 100%;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .scroll-container {
+                max-height: 95vh;
+                padding: 5px;
+            }
+            
+            .card {
+                padding: 30px 25px;
+                min-height: 550px;
+            }
+            
+            .title {
+                font-size: 28px;
+            }
+            
+            .input {
+                padding: 14px 14px 14px 44px;
+            }
+            
+            .social {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+        }
+
+        @media (max-height: 700px) {
+            .scroll-container {
+                max-height: 95vh;
+            }
+            
+            .card {
+                padding: 25px 20px;
+                min-height: 500px;
+            }
+            
+            .header {
+                margin-bottom: 25px;
+            }
+            
+            .form-group {
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="scroll-container">
+        <div class="card">
+            <div class="header">
+                <div class="logo">
+                    <div class="logo-icon">A</div>
+                </div>
+                <h1 class="title">Premium Access</h1>
+                <p class="subtitle" id="subtitle">Welcome Back</p>
+            </div>
+
+            <div class="toggle">
+                <button class="toggle-btn active" onclick="showLogin()">Login</button>
+                <button class="toggle-btn" onclick="showSignup()">Create Account</button>
+            </div>
+
+            <div class="form-container">
+                <!-- Login Form -->
+                <form class="form active" id="loginForm" onsubmit="handleSubmit(event, 'login')">
+                    <div class="form-group">
+                        <input type="email" class="input" placeholder="Email address" required>
+                        <div class="input-icon">📧</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <input type="password" class="input" placeholder="Password" required>
+                        <div class="input-icon">🔒</div>
+                        <button type="button" class="password-toggle" onclick="togglePassword(this)">👁️</button>
+                    </div>
+
+                    <div class="options">
+                        <label class="remember">
+                            <input type="checkbox"> Remember me
+                        </label>
+                        <a href="#" class="forgot-link">Forgot password?</a>
+                    </div>
+
+                    <button type="submit" class="submit-btn">Login</button>
+
+                    <div class="divider">
+                        <span>or continue with</span>
+                    </div>
+
+                    <div class="social">
+                        <button type="button" class="social-btn">
+                            <span>G</span> Google
+                        </button>
+                        <button type="button" class="social-btn">
+                            <span>G</span> GitHub
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Signup Form -->
+                <form class="form" id="signupForm" onsubmit="handleSubmit(event, 'signup')">
+                    <div class="form-group">
+                        <input type="text" class="input" placeholder="Full name" required>
+                        <div class="input-icon">👤</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <input type="email" class="input" placeholder="Email address" required>
+                        <div class="input-icon">📧</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <input type="password" class="input" placeholder="Create password" required>
+                        <div class="input-icon">🔒</div>
+                        <button type="button" class="password-toggle" onclick="togglePassword(this)">👁️</button>
+                    </div>
+                    
+                    <div class="form-group">
+                        <input type="password" class="input" placeholder="Confirm password" required>
+                        <div class="input-icon">🔐</div>
+                    </div>
+
+                    <button type="submit" class="submit-btn">Create Account</button>
+
+                    <div class="divider">
+                        <span>or sign up with</span>
+                    </div>
+
+                    <div class="social">
+                        <button type="button" class="social-btn">
+                            <span>G</span> Google
+                        </button>
+                        <button type="button" class="social-btn">
+                            <span>G</span> GitHub
+                        </button>
+                    </div>
+                </form>
+                
+                <!-- Links -->
+                <div class="links-container">
+                    <p class="link" id="loginLink">
+                        Don't have an account?
+                        <a href="#" onclick="showSignup()">Sign up</a>
+                    </p>
+                    <p class="link" id="signupLink" style="display: none;">
+                        Already have an account?
+                        <a href="#" onclick="showLogin()">Login</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showLogin() {
+            document.getElementById('loginForm').classList.add('active');
+            document.getElementById('signupForm').classList.remove('active');
+            document.querySelectorAll('.toggle-btn')[0].classList.add('active');
+            document.querySelectorAll('.toggle-btn')[1].classList.remove('active');
+            document.getElementById('subtitle').textContent = 'Welcome Back';
+            document.getElementById('loginLink').style.display = 'block';
+            document.getElementById('signupLink').style.display = 'none';
+        }
+
+        function showSignup() {
+            document.getElementById('signupForm').classList.add('active');
+            document.getElementById('loginForm').classList.remove('active');
+            document.querySelectorAll('.toggle-btn')[1].classList.add('active');
+            document.querySelectorAll('.toggle-btn')[0].classList.remove('active');
+            document.getElementById('subtitle').textContent = 'Create Account';
+            document.getElementById('loginLink').style.display = 'none';
+            document.getElementById('signupLink').style.display = 'block';
+        }
+
+        function togglePassword(button) {
+            const input = button.parentElement.querySelector('.input');
+            const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+            input.setAttribute('type', type);
+            button.textContent = type === 'password' ? '👁️' : '👁️‍🗨️';
+        }
+
+        function handleSubmit(event, type) {
+            event.preventDefault();
+            if (type === 'login') {
+                alert('Login successful!');
+            } else {
+                alert('Account created successfully!');
+            }
+            // Reset forms
+            document.querySelectorAll('.input').forEach(input => input.value = '');
+            document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => checkbox.checked = false);
+            document.querySelectorAll('.password-toggle').forEach(btn => btn.textContent = '👁️');
+        }
+
+        // Social button click handlers
+        document.querySelectorAll('.social-btn')[0].addEventListener('click', function() {
+            alert('Google login coming soon!');
+        });
+        
+        document.querySelectorAll('.social-btn')[1].addEventListener('click', function() {
+            alert('GitHub login coming soon!');
+        });
+
+        // Initialize
+        showLogin();
+    </script>
+</body>
+</html>
